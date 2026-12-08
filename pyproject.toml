@@ -1,0 +1,14 @@
+[tool.uv.workspace]
+members = ["packages/core", "packages/api"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "mongomock",
+    "httpx",
+]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["packages/core/tests", "packages/api/tests"]
