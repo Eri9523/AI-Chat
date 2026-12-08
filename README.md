@@ -25,21 +25,24 @@ FastAPI-based  for an AI chatbot application with clean architecture, JWT authen
 - **Validation**: Pydantic
 - **Server**: Uvicorn
 
-## Architecture
+## Repository Layout
 
 ```
-├── application/use_cases/    # Business logic
-│   ├── ai/                  # AI-related use cases
-│   └── auth/                # Authentication use cases
-├── domain/
-│   ├── entities/            # Core entities (User, Conversation, Message, Document)
-│   ├── repositories/        # Repository interfaces
-│   └── services/           # Service interfaces (AI, Vector)
-├── infrastructure/
-│   ├── ai/                 # AI service implementations
-│   ├── config/             # Environment & JWT config
-│   ├── database/           # MongoDB models & repositories
-│   └── http/               # Controllers, routes & middleware
+packages/
+  core/   aichat_core: domain entities, repository and service interfaces, OpenAPI contract
+  api/    aichat_api: FastAPI app (application use cases, infrastructure, HTTP layer)
+  web/    @aichat/web: React + Vite chat client typed from the shared OpenAPI contract
+```
+
+Each package keeps its code in `src/` and its tests in `tests/`. Python packages form a
+[uv](https://docs.astral.sh/uv/) workspace (Python 3.14); JavaScript packages form an npm workspace.
+
+`packages/core/src/aichat_core/contracts/openapi.json` is generated from the API and checked by a test.
+After changing an endpoint, regenerate it and the web types:
+
+```bash
+uv run python -m aichat_api.openapi
+npm run gen:api -w @aichat/web
 ```
 
 
@@ -52,8 +55,8 @@ The project includes a comprehensive test suite for all authentication and AI en
 **To run all tests:**
 
 ```bash
-cd api
-pytest -s -v
+uv run pytest
+npm test
 ```
 
 **Test features:**
@@ -63,21 +66,12 @@ pytest -s -v
 - Detects regressions and integration bugs automatically
 
 **Test files:**
-- `api/tests/test_auth.py`: Authentication endpoints
-- `api/tests/test_ai.py`: AI, conversation, and document endpoints
+- `packages/api/tests/test_auth.py`: Authentication endpoints
+- `packages/api/tests/test_ai.py`: AI, conversation, and document endpoints
 
 **Requirements:**
-- Python 3.12+
-- pytest
-- pytest-asyncio
-- mongomock
-
-You can install test dependencies with:
-
-```bash
-pip install -r requirements.txt
-pip install pytest pytest-asyncio mongomock
-```
+- Python 3.14+ and [uv](https://docs.astral.sh/uv/)
+- Test dependencies (pytest, pytest-asyncio, mongomock) are in the workspace `dev` group and installed by `uv sync`.
 
 ---
 ## Quick Start
@@ -85,12 +79,13 @@ pip install pytest pytest-asyncio mongomock
 ### 1. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+uv sync
+npm install
 ```
 
 ### 2. Environment Setup
 
-Create `.env` file:
+Create `packages/api/.env` (see `packages/api/.env.example`):
 
 ```bash
 NODE_ENV=development
@@ -129,8 +124,13 @@ docker run --name chromadb -p 8000:8000 -d chromadb/chroma:latest
 ### 4. Run the API
 
 ```bash
-cd api
-python -m uvicorn app:app --host 0.0.0.0 --port 3001 --reload
+uv run uvicorn aichat_api.app:app --host 0.0.0.0 --port 3001 --reload
+```
+
+### 5. Run the Web App
+
+```bash
+npm run dev   # http://localhost:5173, set VITE_API_URL to use another API
 ```
 
 ## API Endpoints
