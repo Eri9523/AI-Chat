@@ -298,3 +298,5 @@ node_modules/
 # Project specific
 uploads/
 temp/
+# uv lockfile is tracked
+!uv.lock
