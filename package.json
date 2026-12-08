@@ -1,0 +1,10 @@
+{
+  "name": "aichat",
+  "private": true,
+  "workspaces": ["packages/core", "packages/web"],
+  "scripts": {
+    "dev": "npm run dev -w @aichat/web",
+    "build": "npm run build -w @aichat/web",
+    "test": "npm test -w @aichat/web"
+  }
+}
